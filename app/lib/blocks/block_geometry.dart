@@ -7,7 +7,7 @@ import '../coverage/street_display.dart';
 import '../data/area_network.dart';
 import '../widgets/map_spatial_index.dart';
 
-const blockRevision = 'street-blocks-v3';
+const blockRevision = 'street-blocks-v4';
 
 class BlockBoundary {
   BlockBoundary(

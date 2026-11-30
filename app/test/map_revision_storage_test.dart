@@ -92,6 +92,33 @@ void main() {
       }
     },
   );
+  test('a new junction replaces only the shared span of the same way', () {
+    Map<String, dynamic> section(int id, int from, int to, int way) {
+      final f = edge(id, from, to, [
+        [8.8 + from * .0001, 53.1],
+        [8.8 + to * .0001, 53.1],
+      ]);
+      (f['properties'] as Map)['osm_way_id'] = way;
+      return f;
+    }
+
+    final before = source('old', '2026-01-01', [
+      section(10, 1, 3, 20),
+      section(11, 3, 4, 20),
+      section(12, 1, 3, 30),
+    ]);
+    final after = source('new', '2026-02-01', [
+      section(21, 3, 2, 20),
+      section(22, 1, 2, 20),
+    ]);
+    final merged = mergeCellSources('cell', [before, after]);
+    expect(merged, mergeCellSources('cell', [after, before]));
+    expect(
+      (jsonDecode(merged)['features'] as List).map((e) => e['id']),
+      unorderedEquals([21, 22, 11, 12]),
+    );
+  });
+
   test('newer refined parent replaces obsolete tail sections', () {
     final a = edge(11, 1, 2, [
       [8.8, 53.1],
